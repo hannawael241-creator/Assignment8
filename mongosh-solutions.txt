@@ -1,0 +1,167 @@
+db.createCollection("books", {
+  validator: {
+    $jsonSchema: {
+      bsonType: "object",
+      required: ["title"],
+      properties: {
+        title: {
+          bsonType: "string",
+          minLength: 1
+        }
+      }
+    }
+  }
+}) 
+
+
+db.authors.insertOne({
+  name: "Author",
+  nationality: "British"
+})
+
+
+db.createCollection("logs", {
+  capped: true,
+  size: 1048576
+})
+
+
+db.books.createIndex({ title: 1 })
+
+
+db.books.insertOne({
+  title: "Book 1",
+  author: "Ali",
+  year: 1997,
+  genres: ["Fantasy", "Adventure"]
+})
+
+
+db.books.insertMany([
+  {
+    title: "Future",
+    author: "George Orwell"
+  },
+  {
+    title: "1984",
+    author: "George Orwell"
+  },
+  {
+    title: "Animal Farm",
+    author: "George Orwell"
+  }
+])
+
+
+db.logs.insertOne({
+  book_id: "64b5c2d8a123456f8914",
+  action: "borrowed"
+})
+
+
+db.books.updateOne(
+  { title: "Future" },
+  { $set: { year: 2022 } }
+)
+
+
+db.books.findOne({ title: "Brave New World" })
+
+
+db.books.find({
+  year: { $gte: 1990, $lte: 2010 }
+})
+
+
+db.books.find({
+    genres: { $in: ["Science Fiction"] }
+})
+
+
+db.books.find()
+.sort({ year: -1 })
+.skip(2)
+.limit(3)
+
+
+db.books.find({
+    year: { $type: "int" }
+})
+   
+
+db.books.find({
+    genres: { $nin: ["Horror", "Science Fiction"] }
+})
+
+
+db.books.deleteMany({
+    year: { $lt: 2000 }
+})
+
+
+db.books.aggregate([
+    {
+        $match: { year: { $gt: 2000 } }
+    },
+    {
+        $sort: { year: -1 }
+    }
+])
+
+
+db.books.find({
+    genres: { $nin: ["Horror", "Science Fiction"] }
+})
+
+
+db.books.deleteMany({
+    year: { $lt: 2000 }
+})
+
+
+db.books.aggregate([
+    { $match: { year: { $gt: 2000 } } },
+    { $sort: { year: -1 } }
+])
+
+
+db.books.aggregate([
+  {
+    $match: { year: { $gt: 2000 } }
+  },
+  {
+    $project: {
+      _id: 0,
+      title: 1,
+      author: 1,
+      year: 1
+    }
+  }
+])
+
+
+
+db.books.aggregate([
+  {
+    $unwind: "$genres"
+  },
+  {
+    $project: {
+      _id: 0,
+      title: 1,
+      genres: 1
+    }
+  }
+])
+
+
+db.logs.aggregate([
+  {
+    $lookup: {
+      from: "books",
+      localField: "book_id",
+      foreignField: "_id",
+      as: "book_details"
+    }
+  }
+])
